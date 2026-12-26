@@ -59,6 +59,8 @@ python3 lessons/stage01_foundations/lesson01_vectors/drinks.py
 
 ### 一 · 用坐标表示信息，找出最近的文档
 
+**阶段产出**：[内存版 Flat 检索引擎](lessons/stage01_foundations/lesson07_flat/flat.py)与[共享数据与精确答案](lessons/stage02_indexes/dataset.py)（第 7 课）。
+
 从手工特征到文本向量，先建立一套能给后续算法判分的精确答案。
 
 | 课 | 从问题开始 | 动手验证 |
@@ -72,6 +74,8 @@ python3 lessons/stage01_foundations/lesson01_vectors/drinks.py
 | 07 | [从零实现一个向量检索引擎](lessons/stage01_foundations/lesson07_flat/lesson.md) | [代码](lessons/stage01_foundations/lesson07_flat/flat.py) · [记录](lessons/stage01_foundations/lesson07_flat/output.txt) |
 
 ### 二 · 比较分桶、图导航与压缩
+
+**阶段产出**：[统一引擎](lessons/stage02_indexes/engine.py)在 Flat/IVF/HNSW/IVF-PQ 间切换同一数据（第 15 课），对照 Faiss 基准。
 
 同一批查询，分别改变搜索范围、图的连接方式和编码精度。重点看漏掉了谁，以及为什么。
 
@@ -87,6 +91,8 @@ python3 lessons/stage01_foundations/lesson01_vectors/drinks.py
 | 15 | [生产环境应该选择哪种索引？](lessons/stage02_indexes/lesson15_benchmark/lesson.md) | [代码](lessons/stage02_indexes/lesson15_benchmark/benchmark.py) · [记录](lessons/stage02_indexes/lesson15_benchmark/output.txt) |
 
 ### 三 · 写入、更新与崩溃恢复
+
+**阶段产出**：[单机持久化服务](lessons/stage03_storage/lesson24_service/service.py)：WAL + 落盘段 + 快照 + 压实（第 24 课）。
 
 沿一次写入追踪日志、内存和文件，再用进程中断验证恢复结果。
 
@@ -104,6 +110,8 @@ python3 lessons/stage01_foundations/lesson01_vectors/drinks.py
 
 ### 四 · 从磁盘访问到分布式架构
 
+**阶段产出**：容量预算、Vamana/Beam 原型、分片/副本/发布时序（第 25–32 课），未部署真实集群。
+
 先算十亿条向量的资源预算，再模拟分片超时和副本延迟。这里用小实验研究大规模架构，未部署十亿级集群。
 
 | 课 | 从问题开始 | 动手验证 |
@@ -119,6 +127,8 @@ python3 lessons/stage01_foundations/lesson01_vectors/drinks.py
 | 33 | [主流向量数据库是如何实现这些机制的？](lessons/stage04_scale/lesson33_products/lesson.md) | [代码](lessons/stage04_scale/lesson33_products/demo.py) · [记录](lessons/stage04_scale/lesson33_products/output.txt) |
 
 ### 五 · 让答案能追溯到证据
+
+**阶段产出**：[知识库问答原型](lessons/stage05_applications/lesson39_rag/rag.py)接入第 24 课服务，与[分层评测](lessons/stage05_applications/lesson40_evaluation/evaluate.py)（第 39、40 课）。
 
 把手册拆成可引用的段落，组合检索、重排、生成与拒答，最后分开评估检索和回答质量。
 

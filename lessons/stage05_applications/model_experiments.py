@@ -117,10 +117,12 @@ if __name__ == "__main__":
     bge_vecs, bge_ms = llama_embed(
         args.bge, [*[q for q, _ in queries], *texts.values()], "cls"
     )
+    assert len(bge_vecs) == len(queries) + len(keys), "BGE 输出条数不符"
     print("BGE 维度", len(bge_vecs[0]), "编码延迟 ms", round(bge_ms * 1000, 1))
     qwen_vecs, qwen_ms = llama_embed(
         args.qwen, [*[q for q, _ in queries], *texts.values()], "last"
     )
+    assert len(qwen_vecs) == len(queries) + len(keys), "Qwen 输出条数不符"
     print("Qwen-last 维度", len(qwen_vecs[0]), "编码延迟 ms", round(qwen_ms * 1000, 1))
     qs = [q for q, _ in queries]
     bge_q = dict(zip(qs, bge_vecs[: len(qs)]))

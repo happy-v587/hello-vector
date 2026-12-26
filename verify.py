@@ -141,7 +141,11 @@ def verify():
     assert run(extra / "ivfpq.py") == (extra / "pq-output.txt").read_text().strip()
     engine = Path("lessons/stage02_indexes/engine_demo.py")
     check_engine(run(engine))
-    print(f"40 课与附加 IVF-PQ、引擎切换运行通过；{refs} 条参考条目、编号和本地链接检查通过。")
+    print(
+        f"脚本运行与结构检查通过：40 课、附加 IVF-PQ 与引擎切换；"
+        f"{refs} 条参考条目、编号与本地链接（含 HTML 入口）配对无误；"
+        f"第 15 课基准通过数值验证（含负面测试），文献逐句核验见 docs/references.md。"
+    )
 
 
 if __name__ == "__main__":
