@@ -1,4 +1,4 @@
-# 从零实现向量数据库
+# Hello Vector · 从零实现向量数据库
 
 [第一课 · 从一杯果茶开始](lessons/stage01_foundations/lesson01_vectors/lesson.md) · [完整大纲与知识图谱](syllabus.md) · [实验报告](results.md) · [本地模型实验](models.md)
 
