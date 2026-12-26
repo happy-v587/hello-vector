@@ -1,0 +1,4 @@
+interface:
+  display_name: "Hello Vector 课程编写"
+  short_description: "面向初学者逐步推导概念，用贯穿示例、原始资料和可复现实验编写课程"
+  default_prompt: "使用 $hello-vector-writing 修订 Hello Vector 的指定课时，补齐推理步骤并核对引用与实验。"
