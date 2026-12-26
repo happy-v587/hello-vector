@@ -98,21 +98,24 @@ db.delete(id=1)
 ### 阶段实战 · 自己实现索引，与 Faiss 对照验证
 
 ```python
-db.create_index(index_type="HNSW", M=16, ef_construction=200)
+db = VectorDB(dimension=32)          # 第 7 课的契约：ID、校验、批量
+for id, vector in dataset:           # 共享数据与精确答案 dataset.py
+    db.insert(id, vector)
+db.create_index(index_type="HNSW", M=16, ef_construction=64)
 results = db.search(query_vector, top_k=10, ef_search=64)
 ```
 
-复用第 7 课的数据和精确结果，记录硬件、并发度、参数和数据规模，画召回率与延迟曲线，分别统计峰值和常驻内存。
+实现见 [lessons/stage02_indexes/engine.py](lessons/stage02_indexes/engine.py)：同一批数据与查询在 Flat / IVF / HNSW / IVF-PQ 之间切换，区别只来自算法与参数；Flat 全扫是精确答案。第 15 课用 Faiss 作外部对照，记录硬件、并发度、参数和数据规模，画召回率与延迟曲线，分别统计峰值和常驻内存。
 
-[第 15 课单次实测](lessons/stage02_indexes/lesson15_benchmark/output.txt)，IVF 取 nprobe=8，RSS 为整个进程。不同召回率的行不能直接判断优劣。
+[第 15 课单次实测](lessons/stage02_indexes/lesson15_benchmark/output.txt)，HNSW 取 efSearch=64、IVF 取 nprobe=8，RSS 为整个进程。不同召回率的行不能直接判断优劣；等召回 0.90 的达标配置见[实验报告](results.md)。
 
 | 索引 | 召回率 | P99 延迟 | QPS | 内存 | 构建时间 |
 |---|---|---|---|---|---|
-| Flat | 1.000 | 0.016 ms | 84019 | RSS 62.6 MiB | 2 ms |
-| IVF-Flat | 0.690 | 0.009 ms | 149333 | RSS 65.9 MiB | 4 ms |
-| HNSW | 0.784 | 0.012 ms | 119904 | RSS 65.2 MiB | 62 ms |
-| PQ | 0.252 | 0.030 ms | 48199 | RSS 62.4 MiB | 1817 ms |
-| IVF-PQ | 0.261 | 0.012 ms | 105215 | RSS 64.6 MiB | 1822 ms |
+| Flat | 1.000 | 0.013 ms | 89314 | RSS 52.9 MiB | 2 ms |
+| IVF-Flat nprobe=8 | 0.690 | 0.007 ms | 158690 | RSS 56.4 MiB | 4 ms |
+| HNSW efSearch=64 | 0.981 | 0.028 ms | 40955 | RSS 57.1 MiB | 62 ms |
+| PQ4x6 | 0.252 | 0.024 ms | 48681 | RSS 52.9 MiB | 1795 ms |
+| IVF-PQ nprobe=8 | 0.261 | 0.011 ms | 110621 | RSS 54.9 MiB | 1794 ms |
 
 ## 四、第三阶段 · 向量数据库内核
 
@@ -170,7 +173,7 @@ db.search(
 )
 ```
 
-独立画出读写链路。在写入、更新、删除后中断进程，重启并核对已确认的数据。进程中断与真实断电分开验证。
+独立画出读写链路。实现见 [lessons/stage03_storage/lesson24_service/service.py](lessons/stage03_storage/lesson24_service/service.py)：写请求经校验、WAL、fsync 后进入增量表；flush 把增量表写成不可变段并截断 WAL；checkpoint 只记序号；compact 合并段。重启经过段与 WAL 重放恢复，不是重新全扫字典。目录级排他锁强制单写进程。在写入、更新、删除后中断进程，重启并核对已确认的数据；进程中断与真实断电分开验证。
 
 ## 五、第四阶段 · 大规模向量数据库架构
 
@@ -271,7 +274,7 @@ flowchart TD
 
 再次输入“MySQL 主库突然宕机了，应该如何恢复服务？”。核对检索到的主从切换、故障转移和高可用文档是否适用于当前环境，检查回答能否逐条追溯到原文。
 
-交付可运行的问答原型和评测报告。分别验证索引是否找回精确近邻、检索结果是否含有正确证据、回答是否忠于证据。
+交付可运行的问答原型和评测报告。实现见 [lessons/stage05_applications/lesson39_rag/rag.py](lessons/stage05_applications/lesson39_rag/rag.py)：手册导入时切分、编码、写入第 24 课服务（WAL + 段 + 快照），检索、融合、重排全部在保存的数据上进行；新增/更新/删除手册后检索、引用与重启结果一致（[测试](lessons/stage05_applications/lesson39_rag/test_rag.py)）。摘录模式是低风险独立实验，不等同于通用知识库问答完成。分别验证索引是否找回精确近邻、检索结果是否含有正确证据、回答是否忠于证据（[第 40 课消融与忠实度](lessons/stage05_applications/lesson40_evaluation/evaluate.py)）。
 
 ## 七、每课统一采用的教学步骤
 

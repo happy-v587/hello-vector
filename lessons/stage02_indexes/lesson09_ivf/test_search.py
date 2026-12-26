@@ -27,3 +27,32 @@ class SearchTest(unittest.TestCase):
     def test_invalid_probe(self):
         with self.assertRaises(ValueError):
             IVF([[0]], [[0]]).query([0], 1, 0)
+
+    def test_wrong_query_shape(self):
+        idx = IVF([[1, 0], [0, 1]], [[0, 0]])
+        with self.assertRaises(ValueError):
+            idx.query([0], 1, 1)  # 一维查询不能广播成二维
+        with self.assertRaises(ValueError):
+            idx.query([0, 0, 0], 1, 1)
+
+    def test_nan_rejected(self):
+        idx = IVF([[1, 0], [0, 1]], [[0, 0]])
+        for bad in ([float("nan"), 0], [0, float("inf")]):
+            with self.assertRaises(ValueError):
+                idx.query(bad, 1, 1)
+            with self.assertRaises(ValueError):
+                search(np.array([[1, 0]]), bad, 1)
+        with self.assertRaises(ValueError):
+            IVF([[float("nan"), 0]], [[0, 0]])
+
+    def test_bad_k(self):
+        idx = IVF([[1, 0]], [[0, 0]])
+        for bad in (0, -1, 1.5, "2"):
+            with self.assertRaises((ValueError, TypeError)):
+                idx.query([1, 0], bad, 1)
+
+    def test_bad_matrix(self):
+        with self.assertRaises(ValueError):
+            search(np.array([1, 0]), [1, 0], 1)  # 一维数据不是矩阵
+        with self.assertRaises(ValueError):
+            IVF(np.ones((4, 2)), [[0]])  # 中心维度不一致

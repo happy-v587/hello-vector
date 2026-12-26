@@ -8,4 +8,4 @@
 
 根目录 README.md 是课程入口，syllabus.md 是正式大纲。按 lessons/stageNN_主题/lessonNN_主题/ 组织课程，课号沿用全局 01–40。阶段目录依次使用 stage01_foundations、stage02_indexes、stage03_storage、stage04_scale、stage05_applications。按需创建目录。
 
-每课的 lesson.md、配套实验 lab.md、示例脚本、test_*.py 和必要的 assets/ 就近存放。保留 Python 包标记，使根目录 unittest discover 可发现测试。命令从项目根目录执行，文档链接相对当前文件。新增章节时同步更新首页入口和完成状态。
+每课的 lesson.md、配套实验 lab.md、示例脚本、test_*.py 和必要的 assets/ 就近存放。保留 Python 包标记，使根目录 unittest discover 可发现测试。命令从项目根目录执行，文档链接相对当前文件。新增章节时同步更新首页入口、[完成状态账本](docs/status.md)与[参考文献账本](docs/references.md)。

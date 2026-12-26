@@ -2,15 +2,19 @@
 
 [首页](../../../README.md) · [大纲](../../../syllabus.md) · [上一课](../lesson18_flush/lesson.md) · [下一课](../lesson20_replay/lesson.md)
 
-## 用户看见“保存成功”后的下一毫秒
+## 1. 用户看见“保存成功”后的下一毫秒
 
-如果唯一一份新向量还在内存，进程退出就失去了恢复依据。预写日志 WAL 让描述变更的记录先于相应数据页持久化。同步提交可以等日志落稳再确认，不必等整个索引重建。[1](#r1)
+沿用同一条变更 A=(1,0) 走两种顺序。如果唯一一份新向量还在内存，进程退出就失去了恢复依据。**预写日志 WAL** 让描述变更的记录先于相应数据页持久化：先把“A 改成 (1,0)”写进日志，再动内存里的数据。同步提交可以等日志落稳再确认，不必等整个索引重建。[1](#r1)
 
-### 一条记录怎样过关？
+## 2. 丢失窗口在哪？
 
-在这个练习里给变更排号 1、2，模拟日志位置 LSN 的先后关系。实际 PostgreSQL 的 LSN 是日志流位置。先追加两条，再 flush 语言缓冲，调用 fsync 等待系统同步，成功后一起确认。这就是分组提交节省同步次数的思路。[1](#r1)[2](#r2)[3](#r3)
+**旧顺序：先确认，后同步。** 追加完日志就向客户端确认。此时数据还在操作系统的页缓存里，进程一退出，这行日志连同确认一起消失。从“确认 1”到“同步完成”之间的这段时间就是丢失窗口：用户收到了成功，数据却没有恢复依据。运行记录用文字把窗口标了出来。
 
-文件内容同步和新建文件的目录项持久化是两个问题。Linux 的 fsync 手册单独提醒了目录同步。下面只验证调用顺序，无法模拟硬件掉电或证明磁盘一定兑现持久性。[3](#r3)
+**WAL 顺序：先同步，后确认。** 追加 → flush 语言缓冲 → fsync 等系统把数据交出去 → 才确认。对这条记录来说窗口关闭了。文件内容同步和新建文件的目录项持久化是两个问题，Linux 的 fsync 手册单独提醒了目录同步；本课只验证调用顺序，无法模拟硬件掉电或证明磁盘一定兑现持久性。[2](#r2)
+
+## 3. 为什么可以一次确认多条？
+
+给变更排号 1、2，模拟日志位置 LSN 的先后关系（实际 PostgreSQL 的 LSN 是日志流位置）。先追加两条，再 flush 缓冲、调用一次 fsync，成功后一起确认——一次同步付两条记录的账，这就是**分组提交**节省同步次数的思路。[1](#r1)[3](#r3)
 
 ## 动手验证
 
@@ -21,9 +25,11 @@ python3 lessons/stage03_storage/lesson19_wal/demo.py
 ```
 
 ```text
-追加 1
-追加 2
-同步完成，确认 1 和 2
+旧顺序：追加 1 后先确认，再同步
+确认 1（此时数据只在页缓存，进程退出就丢）
+同步完成（确认与同步之间是丢失窗口）
+WAL 顺序：追加 2 后先同步，再确认
+同步完成，确认 2（窗口关闭）
 ```
 
 把确认语句挪到同步前，在纸上标出哪段时间可能出现“已确认却丢失”。下一课从一段只有半行的日志恢复。
@@ -32,8 +38,8 @@ python3 lessons/stage03_storage/lesson19_wal/demo.py
 
 <a id="r1"></a>[1] [PostgreSQL 17，§28.3 Write-Ahead Logging](https://www.postgresql.org/docs/17/wal-intro.html)（查阅于 2026-12-26）
 
-<a id="r2"></a>[2] [PostgreSQL 17，§28.5 WAL Configuration，checkpoints](https://www.postgresql.org/docs/17/wal-configuration.html)（查阅于 2026-12-26）
+<a id="r2"></a>[2] [Linux man-pages，fsync(2)，DESCRIPTION](https://man7.org/linux/man-pages/man2/fsync.2.html)（查阅于 2026-12-26）
 
-<a id="r3"></a>[3] [Linux man-pages，fsync(2)，DESCRIPTION](https://man7.org/linux/man-pages/man2/fsync.2.html)（查阅于 2026-12-26）
+<a id="r3"></a>[3] [PostgreSQL 17，§28.3.2 Synchronous Commit，group commit](https://www.postgresql.org/docs/17/wal-sync-methods.html)（查阅于 2026-12-26）
 
 <a id="r4"></a>[4] 本课实验 · [demo.py](demo.py) · [运行记录](output.txt) · 复现命令见上文。

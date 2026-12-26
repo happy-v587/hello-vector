@@ -26,12 +26,18 @@
 
 读第一课只需要会加减法。动手部分适合掌握 Python 基础的读者，无需提前学过机器学习。
 
-| 我想…… | 建议路线 | 动手目标 |
+**从零学习路线（连续区间，每课只依赖前文）**：第 1–7 课打基础 → 第 8–15 课学索引 → 第 16–24 课学内核 → 第 25–33 课学架构 → 第 34–40 课做应用。第一阶段入口见下方目录。
+
+下面是**重点导航**，不是从零路径：每一行都列出它需要的前置知识，缺了先回补再点进去。
+
+| 我想…… | 重点章节 | 需要先掌握 |
 |---|---|---|
-| 从头学懂向量检索 | [第 1 课](lessons/stage01_foundations/lesson01_vectors/lesson.md) → [第 3 课](lessons/stage01_foundations/lesson03_distance/lesson.md) → [第 7 课](lessons/stage01_foundations/lesson07_flat/lesson.md) | 手算距离，再实现支持增删查的精确检索器 |
-| 搞懂索引为什么快 | [第 9 课](lessons/stage02_indexes/lesson09_ivf/lesson.md) → [第 11 课](lessons/stage02_indexes/lesson11_hnsw/lesson.md) → [第 14 课](lessons/stage02_indexes/lesson14_ivfpq/lesson.md) → [第 15 课](lessons/stage02_indexes/lesson15_benchmark/lesson.md) | 手写 IVF、HNSW 和 IVF-PQ，对照 Faiss 实测 |
-| 研究数据库内核 | [第 16 课](lessons/stage03_storage/lesson16_schema/lesson.md) → [第 24 课](lessons/stage03_storage/lesson24_service/lesson.md) → [第 33 课](lessons/stage04_scale/lesson33_products/lesson.md) | 验证崩溃恢复，追踪五个开源项目的读写路径 |
-| 改进知识库问答 | [第 34 课](lessons/stage05_applications/lesson34_chunk/lesson.md) → [第 37 课](lessons/stage05_applications/lesson37_hybrid/lesson.md) → [第 39 课](lessons/stage05_applications/lesson39_rag/lesson.md) → [第 40 课](lessons/stage05_applications/lesson40_evaluation/lesson.md) | 合并关键词和向量排名，查出错误发生在哪一步 |
+| 搞懂索引为什么快 | [第 8–15 课](lessons/stage02_indexes/lesson08_kmeans/lesson.md) | 第 3 课距离、第 4 课 Top-K、第 7 课契约 |
+| 研究数据库内核 | [第 16–24 课](lessons/stage03_storage/lesson16_schema/lesson.md) | 第 7 课契约、第 15 课索引选型 |
+| 理解大规模架构 | [第 25–33 课](lessons/stage04_scale/lesson25_capacity/lesson.md) | 第 11 课 HNSW、第 15 课资源测量、第 24 课服务 |
+| 改进知识库问答 | [第 34–40 课](lessons/stage05_applications/lesson34_chunk/lesson.md) | 第 24 课服务、第 36/37/38 课检索与重排 |
+
+> **完成状态与“能运行”是两件事。** 每课正文、实验、引用核验与前置依赖的分项状态见[逐课完成状态账本](docs/status.md)；引用支持范围的核验见[参考文献账本](docs/references.md)。
 
 ## 快速开始
 
@@ -140,15 +146,23 @@ python3 -m unittest discover -v
 python3 verify.py
 ```
 
-[验证脚本](verify.py)会运行 40 课的默认示例和附加 IVF-PQ 实验，检查本地链接、引用编号与可复现输出。计时和内存占用因环境而异。默认流程无需启动数据库或下载模型。
+```sh
+python3.13 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements.txt
+python3 -m unittest discover -v
+python3 verify.py
+```
 
-想观察真实模型怎样回答，可以单独运行[第 39 课的 BGE 与 Qwen 实验](models.md)。课程使用教学语料，单机服务与分布式实验是独立原型，适用范围见[实验报告](results.md)。
+[验证脚本](verify.py)分四层报告：脚本运行、结构检查（标题、链接、引用编号）、数值验证（确定性输出与第 15 课基准的召回/全探查不变量）、文献核验（见 [docs/references.md](docs/references.md)，逐句验收另行进行）。错误输出（缺行、乱序、错误召回）会被负面测试拦下。仓库自带 [CI](.github/workflows/ci.yml)，在 Python 3.13 上执行测试与验证。计时和内存占用因环境而异。默认流程无需启动数据库或下载模型。
+
+想观察真实模型怎样回答，可以单独运行[第 39 课的 BGE 与 Qwen 实验](models.md)（含安装、失败诊断与重排模型通道）。课程使用教学语料，单机服务与分布式实验是独立原型，适用范围见[实验报告](results.md)。每课的正文、实验、引用核验与前置依赖状态见[完成状态账本](docs/status.md)。
 
 ## 参与贡献
 
 欢迎通过 [Issues](https://github.com/happy-v587/hello-vector/issues) 提交勘误、复现结果或改进建议。如果某一段读起来太跳跃，请附上课号、原句，以及从哪一步开始跟不上。如果实验结果不同，请附运行命令、环境和实际输出。
 
-补充课程内容时，请按[课程大纲第七节](syllabus.md)标明依据。讲解源码时给出固定提交与关键函数，分享实验时区分实测、模拟和估算。
+补充课程内容时，请按[课程大纲第七节](syllabus.md)标明依据，并同步[完成状态账本](docs/status.md)与[参考文献账本](docs/references.md)。讲解源码时给出固定提交与关键函数，分享实验时区分实测、模拟和估算。
 
 ## 致谢
 
