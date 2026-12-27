@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN" data-td-typography="technical">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>@TITLE@</title>
+  <script>
+    const root = document.documentElement;
+    const preference = window.matchMedia("(prefers-color-scheme: dark)");
+    const themeKey = "td-color-theme";
+    function selectedTheme() {
+      try { return localStorage.getItem(themeKey); } catch { return null; }
+    }
+    function applyTheme(selection) {
+      const theme = selection === "dark" || selection === "light"
+        ? selection : preference.matches ? "dark" : "light";
+      root.dataset.bsTheme = theme;
+      root.dataset.theme = theme;
+      root.classList.toggle("dark-mode", theme === "dark");
+      root.style.colorScheme = theme;
+      document.getElementById("course-theme")?.setAttribute("aria-pressed", String(theme === "dark"));
+    }
+    applyTheme(selectedTheme());
+    preference.addEventListener("change", () => applyTheme(selectedTheme()));
+    window.addEventListener("storage", (event) => {
+      if (event.key === themeKey || event.key === null) applyTheme(selectedTheme());
+    });
+  </script>
+  <link rel="stylesheet" href="@BASE@/theme.css">
+  <style>
+    .course-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .65rem 1.35rem;
+      padding: .8rem max(1rem, calc((100% - 72rem) / 2));
+      border-bottom: 1px solid var(--bs-border-color);
+      background: var(--bs-body-bg);
+    }
+    .course-nav a { white-space: nowrap; }
+    .course-nav .course-brand { font-weight: 700; }
+    .course-nav button { margin-inline-start: auto; }
+    .course-page { width: min(100% - 2rem, 58rem); margin: 3rem auto; }
+    .course-page .td-content { min-width: 0; overflow-wrap: anywhere; }
+    .course-page img { max-width: 100%; height: auto; }
+    .course-page .table-responsive { margin-block: 1rem; }
+    .course-page pre { overflow: auto; }
+  </style>
+</head>
+<body class="td-page td-blog">
+  <nav class="course-nav" aria-label="站点导航">
+    <a class="course-brand" href="https://happy-v587.github.io/">Happy</a>
+    <a href="@BASE@/">Hello Vector</a>
+    <a href="@BASE@/#课程目录">课程目录</a>
+    <a href="@BASE@/syllabus.html">大纲</a>
+    <a href="https://github.com/happy-v587/hello-vector">GitHub</a>
+    <button class="btn btn-outline-secondary btn-sm" id="course-theme" type="button">深色模式</button>
+  </nav>
+  <main class="course-page">
+    <article class="td-content">
+      @CONTENT@
+    </article>
+  </main>
+  <script>
+    applyTheme(selectedTheme());
+    document.getElementById("course-theme").addEventListener("click", () => {
+      const theme = root.dataset.bsTheme === "dark" ? "light" : "dark";
+      try { localStorage.setItem(themeKey, theme); } catch {}
+      applyTheme(theme);
+    });
+  </script>
+  <script type="module">
+    const diagrams = document.querySelectorAll("pre.mermaid");
+    if (diagrams.length) {
+      const { default: mermaid } = await import("https://cdn.jsdelivr.net/npm/mermaid@11.12.0/dist/mermaid.esm.min.mjs");
+      mermaid.initialize({ startOnLoad: false, theme: root.dataset.bsTheme === "dark" ? "dark" : "default" });
+      await mermaid.run({ nodes: diagrams });
+    }
+  </script>
+</body>
+</html>
