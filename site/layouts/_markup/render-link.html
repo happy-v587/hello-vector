@@ -1,0 +1,18 @@
+{{- $href := .Destination -}}
+{{- $url := urls.Parse $href -}}
+{{- if and (not $url.Scheme) (not $url.Host) $url.Path (not (hasPrefix $url.Path "/")) -}}
+  {{- $source := .PageInner | default .Page -}}
+  {{- $target := path.Join (path.Dir $source.File.Path) $url.Path -}}
+  {{- if eq $target "README.md" -}}
+    {{- $href = site.Home.RelPermalink -}}
+  {{- else if site.GetPage $target -}}
+    {{- $href = (site.GetPage $target).RelPermalink -}}
+  {{- else if fileExists (path.Join "static" $target) -}}
+    {{- $href = relURL $target -}}
+  {{- else -}}
+    {{- $href = printf "https://github.com/happy-v587/hello-vector/blob/%s/%s" hugo.Data.course.revision $target -}}
+  {{- end -}}
+  {{- with $url.RawQuery -}}{{- $href = printf "%s?%s" $href . -}}{{- end -}}
+  {{- with $url.Fragment -}}{{- $href = printf "%s#%s" $href . -}}{{- end -}}
+{{- end -}}
+<a href="{{ $href }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text | safeHTML }}</a>

@@ -1,0 +1,56 @@
+title: Hello Vector
+baseURL: https://happy-v587.github.io/hello-vector/
+defaultContentLanguage: zh-cn
+locale: zh-CN
+hasCJKLanguage: true
+
+menus:
+  main:
+    - name: 文档
+      url: https://happy-v587.github.io/docs/
+      weight: 10
+    - name: Hello Vector
+      pageRef: /
+      weight: 20
+    - name: GitHub
+      identifier: github
+      url: https://github.com/happy-v587/hello-vector
+      weight: 30
+
+markup:
+  goldmark:
+    renderer:
+      unsafe: true
+    parser:
+      autoHeadingIDType: github
+  tableOfContents:
+    startLevel: 2
+    endLevel: 3
+
+outputs:
+  home: [HTML]
+  section: [HTML]
+  page: [HTML]
+
+params:
+  description: 从零实现向量数据库
+  offline_search: false
+  ui:
+    typography: technical
+    docs_sidebar_root: home
+    sidebar_root_menu: false
+    sidebar_menu_foldable: true
+    sidebar_expand_levels: 1
+    sidebar_icon_policy: groups
+    sidebar_item_overflow: wrap
+    dark_mode: true
+    toc_taxonomies: false
+    page_context_menu:
+      enable: false
+
+module:
+  imports:
+    - path: github.com/pgsty/oink
+  hugoVersion:
+    extended: true
+    min: 0.164.0
