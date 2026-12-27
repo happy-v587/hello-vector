@@ -156,14 +156,6 @@ python3 -m unittest discover -v
 python3 verify.py
 ```
 
-```sh
-python3.13 -m venv .venv
-source .venv/bin/activate
-python3 -m pip install -r requirements.txt
-python3 -m unittest discover -v
-python3 verify.py
-```
-
 [验证脚本](verify.py)分四层报告：脚本运行、结构检查（标题、链接、引用编号）、数值验证（确定性输出与第 15 课基准的召回/全探查不变量）、文献核验（见 [docs/references.md](docs/references.md)，逐句验收另行进行）。错误输出（缺行、乱序、错误召回）会被负面测试拦下。仓库自带 [CI](.github/workflows/ci.yml)，在 Python 3.13 上执行测试与验证。计时和内存占用因环境而异。默认流程无需启动数据库或下载模型。
 
 想观察真实模型怎样回答，可以单独运行[第 39 课的 BGE 与 Qwen 实验](models.md)（含安装、失败诊断与重排模型通道）。课程使用教学语料，单机服务与分布式实验是独立原型，适用范围见[实验报告](results.md)。每课的正文、实验、引用核验与前置依赖状态见[完成状态账本](docs/status.md)。
